@@ -1,70 +1,65 @@
 pipeline {
     agent any
 
-    // Definición de variables de entorno globales para todo el pipeline
     environment {
-        PROJECT_NAME = 'pmng'
-        ENV_FILE     = '.env'
+        PROJECT_NAME = 'jof-pmng'
         COMPOSE_FILE = 'docker-compose.yml'
+        // Secret file en Jenkins con el contenido del .env
+        ENV_FILE     = credentials('pmng-env')
     }
 
     stages {
         stage('Parar servicios') {
             steps {
-                echo "Deteniendo contenedores para el proyecto ${env.PROJECT_NAME}..."
+                echo "Deteniendo contenedores de ${env.PROJECT_NAME}..."
                 sh '''
                     docker compose -p ${PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} down
                 '''
             }
         }
 
-        stage('Eliminar imágenes') {
+        stage('Eliminar imagenes') {
             steps {
-                echo 'Eliminando imágenes anteriores...'
+                echo 'Eliminando imagenes anteriores...'
                 sh '''
-                    IMAGES=$(docker compose -p ${PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} config --images | sort-u)
+                    IMAGES=$(docker compose -p ${PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} config --images | sort -u)
 
                     for IMAGE in $IMAGES; do
-                        echo "Eliminando immagen: $IMAGE"
+                        echo "Eliminando imagen: $IMAGE"
                         docker rmi "$IMAGE" || true
                     done
                 '''
             }
         }
 
-        stage('Construir imágenes') {
+        stage('Construir imagenes') {
             steps {
-                echo "Construyendo imágenes para ${env.PROJECT_NAME}..."
+                echo "Construyendo imagenes de ${env.PROJECT_NAME}..."
                 sh '''
                     docker compose -p ${PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} build --no-cache
                 '''
             }
         }
 
-         stage('Levantar servicios') {
+        stage('Levantar servicios') {
             steps {
-                echo "Levantando contenedores..."
+                echo 'Levantando contenedores...'
                 sh '''
-                    docker compose -p ${PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} build up -d
+                    docker compose -p ${PROJECT_NAME} -f ${COMPOSE_FILE} --env-file ${ENV_FILE} up -d
                 '''
             }
         }
-
-        
     }
 
-   post {
+    post {
         always {
-            echo 'Limpiando el entorno de trabajo...'
-            cleanWs()
+            echo 'Ejecucion del pipeline finalizada'
         }
         success {
-            echo '¡El despliegue con Docker Compose se realizó exitosamente!'
-            // Opcional: enviar notificación a Slack, correo, etc.
+            echo 'El despliegue con Docker Compose se realizo exitosamente.'
         }
         failure {
-            echo 'Ocurrió un error al levantar los servicios con Docker Compose.'
-            // Opcional: notificar el fallo
+            echo 'Ocurrio un error. Revisa los logs de la etapa que fallo.'
         }
     }
 }

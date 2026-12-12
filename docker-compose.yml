@@ -1,10 +1,9 @@
-version: '3.8'
-
 services:
-  pmng-back:
-    container_name: pmng-servicios
+  jof-back:
+    container_name: jof-servicios
     build:
       context: ./service
+    restart: unless-stopped
     environment:
       DC_SERVER_PORT: ${ENV_SERVER_PORT}
       DC_DB_HOST: ${ENV_DB_HOST}
@@ -12,8 +11,21 @@ services:
       DC_DB_NAME: ${ENV_DB_NAME}
       DC_DB_USER: ${ENV_DB_USER}
       DC_DB_PASS: ${ENV_DB_PASS}
+    ports:
+      - "8089:${ENV_SERVER_PORT}"
+    networks:
+      - pmng-net
 
-  pmng-front:
-    container_name: pmng-cliente
+  jof-front:
+    container_name: jof-cliente
+    build:
+      context: ./client
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    networks:
+      - pmng-net
 
 networks:
+  pmng-net:
+    external: true

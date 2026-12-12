@@ -3,17 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>jof-pmng</title>
-    <style>
-        body { font-family: system-ui, sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; }
-        pre { background: #f2f2f2; padding: 1rem; border-radius: 6px; white-space: pre-wrap; }
-    </style>
+    <title>PMNG</title>
+    <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <h1>jof-pmng</h1>
-    <p>Frontend desplegado con Jenkins y Docker Compose.</p>
-    <button id="probar">Probar API</button>
-    <pre id="resultado">Sin probar</pre>
+    <main>
+        <h1>Lista de Personas</h1>
+
+        <form id="form">
+            <input type="text" id="name" placeholder="Escribe un nombre..." autocomplete="off" required>
+            <button type="submit">Subir</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr><th>Nombre</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </main>
+
     <script src="app.js"></script>
 </body>
 </html>

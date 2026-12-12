@@ -4,6 +4,6 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copiar el frontend
-COPY index.html app.js /usr/share/nginx/html/
+COPY index.html app.js styles.css /usr/share/nginx/html/
 
 EXPOSE 80

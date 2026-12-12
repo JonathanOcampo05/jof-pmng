@@ -1,13 +1,42 @@
-// El backend se publica en el puerto 8089 del mismo servidor
-const API_URL = `http://${window.location.hostname}:8089/test`;
+// La API se consume por el mismo dominio HTTPS a traves del proxy nginx (/api/ -> backend)
+const URL = `${window.location.origin}/api/people`;
 
-document.getElementById('probar').addEventListener('click', async () => {
-    const salida = document.getElementById('resultado');
-    salida.textContent = 'Consultando...';
+const tbody = document.getElementById('tbody');
+const input = document.getElementById('name');
+
+const findAll = async () => {
     try {
-        const res = await fetch(API_URL);
-        salida.textContent = JSON.stringify(await res.json(), null, 2);
+        const res = await fetch(URL, { headers: { Accept: 'application/json' } });
+        const result = await res.json();
+        tbody.innerHTML = '';
+        (result.data || []).forEach(person => {
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.textContent = person.name; // textContent evita inyectar HTML
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+        });
     } catch (err) {
-        salida.textContent = `Error al consultar ${API_URL}: ${err.message}`;
+        console.error('Error al consultar personas', err);
+    }
+};
+
+document.getElementById('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) return;
+
+    try {
+        await fetch(URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ name })
+        });
+        input.value = '';
+        findAll();
+    } catch (err) {
+        console.error('Error al guardar persona', err);
     }
 });
+
+findAll();

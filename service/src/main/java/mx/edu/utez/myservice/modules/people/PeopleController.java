@@ -18,19 +18,19 @@ public class PeopleController {
 
     @GetMapping
     public ResponseEntity<ApiResponse> findAll() {
-        ApiResponse body = new ApiResponse("Lista de personas", personRepository.findAll(), HttpStatus.OK);
-        return new ResponseEntity<>(body, body.getStatus());
+        ApiResponse body = new ApiResponse("Operación exitosa", personRepository.findAll(), HttpStatus.OK);
+        return new ResponseEntity<>(body, body.httpStatus());
     }
 
     @PostMapping
     public ResponseEntity<ApiResponse> save(@RequestBody Person person) {
         if (person.getName() == null || person.getName().isBlank()) {
             ApiResponse body = new ApiResponse(null, "El nombre es obligatorio", true, HttpStatus.BAD_REQUEST);
-            return new ResponseEntity<>(body, body.getStatus());
+            return new ResponseEntity<>(body, body.httpStatus());
         }
         person.setId(null);
         person.setName(person.getName().trim());
-        ApiResponse body = new ApiResponse("Persona registrada", personRepository.save(person), HttpStatus.CREATED);
-        return new ResponseEntity<>(body, body.getStatus());
+        ApiResponse body = new ApiResponse("Operación exitosa", personRepository.save(person), HttpStatus.CREATED);
+        return new ResponseEntity<>(body, body.httpStatus());
     }
 }

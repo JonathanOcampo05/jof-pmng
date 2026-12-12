@@ -17,6 +17,6 @@ public class TestController {
     public ResponseEntity<ApiResponse> testAPI(){
         ApiResponse body = new ApiResponse("Api en funcionamiento", null, HttpStatus.OK);
 
-        return new ResponseEntity<>(body, body.getStatus());
+        return new ResponseEntity<>(body, body.httpStatus());
     }
 }

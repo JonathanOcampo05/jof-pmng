@@ -1,15 +1,26 @@
 package mx.edu.utez.myservice.kernel;
 
-import lombok.Data;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.http.HttpStatus;
 
-@Data
-
+/**
+ * Respuesta estandar de la API:
+ * { "data": ..., "error": false, "message": "...", "status": "200 OK" }
+ */
+@Getter
+@Setter
+@JsonPropertyOrder({"data", "error", "message", "status"})
 public class ApiResponse {
 
-    private String message;
     private Object data;
     private Boolean error;
+    private String message;
+
+    // Se guarda como HttpStatus para el ResponseEntity y se muestra como texto ("200 OK")
+    @Getter(lombok.AccessLevel.NONE)
     private HttpStatus status;
 
     public ApiResponse(Object data, String message, Boolean error, HttpStatus status) {
@@ -20,12 +31,21 @@ public class ApiResponse {
     }
 
     public ApiResponse(String message, Object data, HttpStatus status) {
-        this.message = message;
-        this.data = data;
-        this.status = status;
+        this(data, message, false, status);
     }
 
     public ApiResponse() {
+        this.error = false;
+    }
 
+    /** Codigo HTTP para construir el ResponseEntity (no se serializa). */
+    public HttpStatus httpStatus() {
+        return status;
+    }
+
+    /** Valor que se envia en el JSON, por ejemplo "200 OK". */
+    @JsonProperty("status")
+    public String getStatusText() {
+        return status == null ? null : status.toString();
     }
 }
